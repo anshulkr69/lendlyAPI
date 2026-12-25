@@ -87,3 +87,21 @@ def get_ready_reservation(member_id: int, book_id: int):
                 repo.update_hold_status(hold.hold_id, HoldStatus.EXPIRED)
 
     return None
+
+def cancel_hold(hold_id: int):
+    hold_record = repo.get_hold(hold_id)
+    if not hold_record:
+        raise NotFoundError(f"Hold with ID {hold_id} not found.")
+    if hold_record.status in [HoldStatus.CANCELED, HoldStatus.FULFILLED, HoldStatus.EXPIRED]:
+        raise ConflictError(f"Hold with ID {hold_id} cannot be canceled as it is already {hold_record.status}.")
+    
+    repo.update_hold_status(hold_id, HoldStatus.CANCELED)
+    return _to_hold_output(repo.get_hold(hold_id))
+
+def get_holds_by_member(member_id: int):
+    if member_repo.get_member(member_id) is None:
+        raise NotFoundError(f"Member with ID {member_id} not found.")
+    return [_to_hold_output(hold) for hold in repo.get_holds_by_member(member_id)]
+
+def count_holds():
+    return repo.count_holds()

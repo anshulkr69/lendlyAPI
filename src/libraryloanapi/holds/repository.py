@@ -63,3 +63,6 @@ def reset():
     global next_hold_id
     next_hold_id = 1
     _hold_db.clear()
+
+def count_holds():
+    return len(_hold_db)

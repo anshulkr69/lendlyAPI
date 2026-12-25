@@ -26,3 +26,6 @@ app.include_router(members_router, prefix="/api/v1")
 
 from src.libraryloanapi.loans.router import router as loans_router
 app.include_router(loans_router, prefix="/api/v1")
+
+from src.libraryloanapi.holds.router import router as holds_router
+app.include_router(holds_router, prefix="/api/v1")
