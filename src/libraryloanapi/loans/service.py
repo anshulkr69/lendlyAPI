@@ -81,6 +81,7 @@ def return_loan(loan_id: int):
         raise ConflictError(f"Loan with ID {loan_id} has already been returned.")
     
     updated_loan_record = repo.return_loan(loan_id, datetime.date.today())
+    hold_service.promote_hold_queue(updated_loan_record.book_id, updated_loan_record.copy_id)
     return _to_loan_output(updated_loan_record)
 
 def get_loans(skip, limit):

@@ -32,6 +32,6 @@ def get_hold(hold_id: int):
 def get_holds_by_member(member_id: int):
     return service.get_holds_by_member(member_id)
 
-@router.post("/{hold_id}", response_model=HoldOutput, status_code=status.HTTP_200_OK)
+@router.post("/{hold_id}/cancel", response_model=HoldOutput, status_code=status.HTTP_200_OK)
 def cancel_hold(hold_id: int):
     return service.cancel_hold(hold_id)

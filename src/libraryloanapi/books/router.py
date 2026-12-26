@@ -1,8 +1,12 @@
+'''IMPORTANT NOTE: This file bends our consistency by allowing the router call a service function
+ of hold module to prevent circular import between hold and book service modules.'''
+
 from fastapi import status, APIRouter, Query
 import math
 
 from src.libraryloanapi.books.schema import BookInput, BookOutput, CopyInput, CopyOutput
 from src.libraryloanapi.books import service
+from src.libraryloanapi.holds import service as hold_service
 
 router = APIRouter(prefix="/books", tags=["Books"])
 
@@ -27,7 +31,11 @@ def get_book(book_id: int):
 
 @router.post("/{book_id}/copies", response_model=list[CopyOutput], status_code=status.HTTP_201_CREATED)
 def create_copies(book_id: int, copy_input: CopyInput):
-    return service.add_copies(book_id, copy_input)
+    copies = service.add_copies(book_id, copy_input)
+    for copy in copies:
+        # Check if there are any queued holds for this book
+        hold_service.promote_hold_queue(book_id, copy.id)
+    return copies
 
 @router.get("/{book_id}/copies", response_model=list[CopyOutput], status_code=status.HTTP_200_OK)
 def get_copies(book_id: int, available_only: bool = False):

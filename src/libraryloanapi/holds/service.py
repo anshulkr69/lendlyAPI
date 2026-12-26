@@ -11,14 +11,11 @@ import datetime
 
 
 def _to_hold_output(hold_record: repo.HoldRecord):
-    queue_position = None     
+    queue_position = 1 if hold_record.status == HoldStatus.QUEUED else None     
     holds_for_book = repo.get_holds_by_book(hold_record.book_id)
     for hold in holds_for_book:
         if hold.status== HoldStatus.QUEUED and hold.placed_at < hold_record.placed_at and hold.member_id != hold_record.member_id:
-            if queue_position is None:
-                queue_position = 1
-            else:
-                queue_position += 1
+            queue_position += 1
             
     return HoldOutput(
         hold_id=hold_record.hold_id,
@@ -66,6 +63,12 @@ def create_hold(hold_input: HoldInput):
 
     return _to_hold_output(hold)
 
+def promote_hold_queue(book_id: int, copy_id: int):
+    next_hold = repo.get_next_hold_in_queue(book_id)
+    # Update the next hold to ready
+    if next_hold:
+        repo.update_hold_to_ready(next_hold.hold_id, copy_id, datetime.datetime.now())
+
 def get_hold(hold_id: int):
     hold_record = repo.get_hold(hold_id)
     if not hold_record:
@@ -94,8 +97,12 @@ def cancel_hold(hold_id: int):
         raise NotFoundError(f"Hold with ID {hold_id} not found.")
     if hold_record.status in [HoldStatus.CANCELED, HoldStatus.FULFILLED, HoldStatus.EXPIRED]:
         raise ConflictError(f"Hold with ID {hold_id} cannot be canceled as it is already {hold_record.status}.")
-    
+
     repo.update_hold_status(hold_id, HoldStatus.CANCELED)
+
+    if hold_record.status == HoldStatus.READY:
+            promote_hold_queue(hold_record.book_id, hold_record.copy_id)
+    
     return _to_hold_output(repo.get_hold(hold_id))
 
 def get_holds_by_member(member_id: int):

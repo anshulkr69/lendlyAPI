@@ -38,19 +38,27 @@ def get_holds(start, end):
 def get_hold(hold_id):
     return _hold_db.get(hold_id)
 
-def get_hold_by_book(book_id):
+def get_holds_by_book(book_id):
     return [hold for hold in _hold_db.values() if hold.book_id == book_id]
 
 def get_holds_by_member(member_id):
     return [hold for hold in _hold_db.values() if hold.member_id == member_id]
 
+def get_next_hold_in_queue(book_id):
+    holds = [hold for hold in _hold_db.values() if hold.book_id == book_id and hold.status == "queued"]
+    if not holds:
+        return None
+    return min(holds, key=lambda h: h.placed_at)
+
 def update_hold_status(hold_id, status):
     _hold_db.get(hold_id).status = status
-    return _hold_db.get(hold_id)
+    # return _hold_db.get(hold_id)
 
-def update_hold_ready_at(hold_id, ready_at):
+def update_hold_to_ready(hold_id, copy_id, ready_at):
     _hold_db.get(hold_id).ready_at = ready_at
-    return _hold_db.get(hold_id)
+    _hold_db.get(hold_id).copy_id = copy_id
+    _hold_db.get(hold_id).status = "ready"
+    # return _hold_db.get(hold_id)
 
 def check_availibility_by_copy(copy_ids: list[int]):
     busy_copies = []

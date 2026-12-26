@@ -29,10 +29,10 @@ def _to_copy_output(copy: repo.CopyRecord, status: CopyStatus):
     )
 
 def check_for_available_copies(copy_ids: list[int]):
-    busy_copies = loan_repo.check_copies_availability(copy_ids)
-    busy_copies = hold_repo.check_availibility_by_copy(busy_copies)
+    available_copies = loan_repo.check_copies_availability(copy_ids)
+    available_copies = hold_repo.check_availibility_by_copy(available_copies)
     
-    return [copy_id for copy_id in copy_ids if copy_id not in busy_copies]
+    return available_copies
 
 def add_book(book_input: BookInput) -> BookOutput:
     book = repo.add_book(
