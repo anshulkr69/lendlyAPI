@@ -7,7 +7,12 @@ authors = [
     { name = "anshu", email = "anshulkr69@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "datetime>=6.0",
+    "email-validator>=2.4.0",
+    "fastapi>=0.168.5",
+    "uvicorn>=0.58.0",
+]
 
 [project.scripts]
 libraryloanapi = "libraryloanapi:main"
