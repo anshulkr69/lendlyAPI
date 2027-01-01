@@ -8,9 +8,11 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "dataclasses>=0.8",
     "datetime>=6.0",
     "email-validator>=2.4.0",
     "fastapi>=0.168.5",
+    "pydantic>=2.14.4",
     "uvicorn>=0.58.0",
 ]
 
